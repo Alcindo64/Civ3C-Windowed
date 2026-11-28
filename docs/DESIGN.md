@@ -6,11 +6,12 @@ How Civ3C-Windowed turns the full-screen-only *Civilization III: Conquests* into
 
 The first step was the `Trace=1` mode (src/trace.cpp): pass-through hooks that log every window, display-mode and drawing call, and which module made it. It showed:
 
-- The game's graphics library **`jgl.dll`** (loaded by `Civ3Conquests.exe` at run time, not at start-up) creates **one popup window** of class `JackalClass`, sized to the game resolution (1024×768 with `Video Mode=1024`).
-- Everything is rendered into an **off-screen 16-bit DIB** (a memory bitmap). On `WM_PAINT` the dirty rectangles are copied to the window with **GDI `BitBlt`** (sometimes `StretchBlt`).
-- In full screen the game calls `ChangeDisplaySettingsA` to switch the monitor to its resolution, and `ClipCursor` to keep the mouse inside.
-- The mouse is read with `GetCursorPos` + `ScreenToClient`, and from the coordinates in mouse messages.
-- The display is **not DirectDraw or Direct3D**. That is why DirectDraw wrappers (cnc-ddraw, dgVoodoo2) have no effect on this game.
+- The game's graphics library **`jgl.dll`** is loaded by `Civ3Conquests.exe` at run time with `LoadLibraryA`, not at start-up.
+- It creates **one borderless popup window** of class `JackalClass`, first sized to the screen (`GetSystemMetrics(SM_CXSCREEN/SM_CYSCREEN)`), then resized with `SetWindowPos` to the game resolution (1024×768 with `Video Mode=1024`).
+- Everything is rendered into **off-screen DIBs** (memory bitmaps): an 8-bit palette image and a 1024×768 16-bit back buffer. Changed areas are reported with `InvalidateRect`; on `WM_PAINT` the game calls `BeginPaint` and copies the back buffer to the window with **GDI `BitBlt`** (sometimes `StretchBlt`).
+- In full screen the game calls `ChangeDisplaySettingsA` to switch the monitor to its resolution (not with `KeepRes=1`), and `ClipCursor` to keep the mouse inside.
+- Mouse input comes from the coordinates in mouse messages; `GetCursorPos` is used only once.
+- The exe uses OpenGL only on a memory DC, to draw lines into the back buffer, never on screen. The display is **not DirectDraw or Direct3D**. That is why DirectDraw wrappers (cnc-ddraw, dgVoodoo2) have no effect on this game.
 
 So the whole job is a GDI problem: a window, some blits and mouse coordinates.
 
@@ -18,8 +19,8 @@ So the whole job is a GDI problem: a window, some blits and mouse coordinates.
 
 Windows looks for a program's DLLs in the program's own folder first. `Civ3Conquests.exe` imports `wsock32.dll` (the old Winsock network library), so a `wsock32.dll` placed next to the exe is loaded automatically: **no launcher, no patched exe, no injector**.
 
-- The game imports wsock32 **by ordinal**, so the export table (src/exports.cpp) reproduces the system DLL's ordinals exactly.
-- Almost all exports are **forwarders** to `ws2_32.dll` / `mswsock.dll`, exactly as in the real `wsock32.dll`. The four functions the real DLL implements itself (`getsockopt`, `recv`, `recvfrom`, `setsockopt`) are tiny stubs (src/proxy.cpp) that jump into the real `wsock32.dll`, which is loaded **by full path** from the system folder (`SysWOW64` for this 32-bit game) so it can't load the proxy again.
+- The game imports wsock32 **by ordinal**, so the export table (src/exports.cpp) reproduces all 75 ordinals of the system DLL exactly.
+- 71 exports are **forwarders** to `ws2_32.dll` / `mswsock.dll`, exactly as in the real `wsock32.dll`. The four functions the real DLL implements itself (`getsockopt`, `recv`, `recvfrom`, `setsockopt`) are tiny stubs (src/proxy.cpp) that jump into the real `wsock32.dll`, which is loaded **by full path** from the system folder (`SysWOW64` for this 32-bit game) so it can't load the proxy again.
 - Network behaviour is therefore unchanged; multiplayer calls go straight to Windows.
 - Uninstalling is deleting one file.
 
@@ -107,6 +108,17 @@ The game never expected a close button, and originally the process kept running 
 
 ## 13. Compatibility
 
-- Built and tested with the Steam release of *Civilization III Complete* (Conquests, v1.22) at 1024×768 on Windows 11 with a 4K monitor at 200% scaling.
+- Built and tested with the Steam release of *Civilization III Complete* (Conquests, v1.22) at 1024×768 on Windows 11 with a 4K monitor (3840×2160) at 200% scaling, `Scale=2`:
+
+| Area | Result |
+|---|---|
+| Window frame, centring, moving, minimising, focus loss | works |
+| Sharp 2× output (checked with pixel crops) | works |
+| Mouse position and clicks, map scrolling at the window edge | works |
+| Mouse pointer | normal Windows size |
+| Close button and Alt+F4 | asks, then ends the game |
+| In-game movies (Bink, e.g. wonders) | not tested |
+| Multiplayer | not tested (network calls are passed through unchanged) |
+
 - Windows 10 1703+ is required for per-monitor DPI awareness v2.
 - Built as a 32-bit DLL with the static C runtime (`/MT`), so no Visual C++ redistributable is needed.
