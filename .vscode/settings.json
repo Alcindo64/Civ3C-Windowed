@@ -1,0 +1,13 @@
+{
+    // Civ3 Conquests folder (where Civ3Conquests.exe is). Used by the tasks and the debugger.
+    "civ3win.gameDir": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Sid Meier's Civilization III Complete\\Conquests",
+
+    "files.associations": {
+        "*.ini": "ini"
+    },
+    "files.exclude": {
+        "build/": true,
+        "dist/": true
+    },
+    "C_Cpp.default.cppStandard": "c++17"
+}

@@ -64,6 +64,19 @@ Requires Visual Studio (2019 or newer) with the *Desktop development with C++* w
 .\build.ps1 -Package    # builds dist\Civ3C-Windowed-<version>.zip
 ```
 
+### In VS Code
+
+Open the folder in VS Code (the C/C++ extension is recommended automatically). The game folder is set once in `.vscode/settings.json` (`civ3win.gameDir`).
+
+| What | How |
+|---|---|
+| Build | Ctrl+Shift+B (task **build**) |
+| Install into the game | task **build + install** (close the game first) |
+| Debug | F5 **Debug Civ3 with civ3win**: builds an unoptimised DLL with symbols, installs it and starts the game under the debugger; breakpoints in `src/*.cpp` work. Afterwards run **build + install** again for a normal build |
+| Attach | **Attach to running Civ3** (game started from Steam or the **start game** task) |
+| Release zip | task **package** (asks for the version) |
+| Log | task **show civ3win.log** |
+
 ## Known limitations
 
 - Tested with the Steam version 1.22 of Conquests at `Video Mode=1024`. Other resolutions, other releases (GOG, CD) and the original *Civilization III* / *Play the World* executables are not tested.

@@ -1,0 +1,28 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // F5: builds an unoptimised DLL with symbols, installs it, and starts the game under the
+            // debugger. Breakpoints in src/*.cpp are hit (e.g. in window.cpp's wndproc).
+            // Close the game before starting; reinstall a release build ("build + install") afterwards.
+            "name": "Debug Civ3 with civ3win",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${config:civ3win.gameDir}\\Civ3Conquests.exe",
+            "cwd": "${config:civ3win.gameDir}",
+            "args": [],
+            "stopAtEntry": false,
+            "console": "internalConsole",
+            "symbolSearchPath": "${workspaceFolder}\\build",
+            "preLaunchTask": "build + install (debug)"
+        },
+        {
+            // Attach to a game that is already running (started from Steam or the "start game" task).
+            "name": "Attach to running Civ3",
+            "type": "cppvsdbg",
+            "request": "attach",
+            "processId": "${command:pickProcess}",
+            "symbolSearchPath": "${workspaceFolder}\\build"
+        }
+    ]
+}

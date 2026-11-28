@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            // 32-bit MSVC, as build.ps1 compiles it (the game is a 32-bit program).
+            // The C++ extension finds Visual Studio's cl.exe and the Windows SDK by itself.
+            "name": "Win32 (MSVC x86)",
+            "includePath": [ "${workspaceFolder}/src" ],
+            "defines": [ "_WIN32", "WIN32", "_WINDOWS", "_USRDLL", "_MT" ],
+            "intelliSenseMode": "windows-msvc-x86",
+            "cppStandard": "c++17"
+        }
+    ],
+    "version": 4
+}

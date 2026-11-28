@@ -1,0 +1,54 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build",
+            "detail": "build\\wsock32.dll (release)",
+            "type": "shell",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\build.ps1\"",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build + install",
+            "detail": "copy wsock32.dll (and civ3win.ini if missing) into the game folder; close the game first",
+            "type": "shell",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\build.ps1\" -Install -GameDir \"${config:civ3win.gameDir}\"",
+            "group": "build",
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build + install (debug)",
+            "detail": "unoptimised build with wsock32.pdb, installed for the debugger",
+            "type": "shell",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\build.ps1\" -DebugBuild -Install -GameDir \"${config:civ3win.gameDir}\"",
+            "group": "build",
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "package",
+            "detail": "dist\\Civ3C-Windowed-<version>.zip for a GitHub release",
+            "type": "shell",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\build.ps1\" -Package -Version ${input:version}",
+            "group": "build",
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "start game",
+            "detail": "start Civ3Conquests.exe with the installed DLL",
+            "type": "shell",
+            "command": "Start-Process -FilePath \"${config:civ3win.gameDir}\\Civ3Conquests.exe\" -WorkingDirectory \"${config:civ3win.gameDir}\"",
+            "options": { "shell": { "executable": "powershell.exe", "args": [ "-NoProfile", "-Command" ] } },
+            "problemMatcher": []
+        },
+        {
+            "label": "show civ3win.log",
+            "type": "shell",
+            "command": "code \"${config:civ3win.gameDir}\\civ3win.log\"",
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        { "id": "version", "type": "promptString", "description": "Release version", "default": "1.0.0" }
+    ]
+}
