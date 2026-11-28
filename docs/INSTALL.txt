@@ -1,0 +1,107 @@
+Civ3C-Windowed - play Civilization III: Conquests in a sharp, scaled window
+===========================================================================
+
+https://github.com/Alcindo64/Civ3C-Windowed
+
+What it does
+------------
+Civilization III normally runs only in full screen and changes your screen
+resolution. With Civ3C-Windowed it runs in a normal Windows window (title bar,
+can be moved and minimised) and the picture is enlarged by a whole number,
+e.g. 2x: every game pixel becomes a sharp 2x2 block, with no blur.
+
+Example: the game runs at 1024x768 and is shown in a 2048x1536 window.
+That fits well on a 4K (3840x2160) monitor.
+
+Requirements
+------------
+- Sid Meier's Civilization III Complete (Steam version, game version 1.22).
+  Only the Conquests game (Civ3Conquests.exe) is supported.
+- Windows 10 (version 1703 or newer) or Windows 11.
+
+Files
+-----
+No game files are replaced. Two files are ADDED to the Conquests folder:
+
+    wsock32.dll    the program (loaded by the game automatically)
+    civ3win.ini    its settings
+
+One game settings file is CHANGED: conquests.ini (two lines are added).
+
+The Conquests folder of the Steam version is normally:
+
+    C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization III Complete\Conquests
+
+(Steam: right-click the game > Manage > Browse local files, then open
+the "Conquests" folder.)
+
+Installation
+------------
+1. Close the game.
+2. Copy wsock32.dll and civ3win.ini into the Conquests folder
+   (the folder that contains Civ3Conquests.exe).
+3. Open conquests.ini in the same folder with Notepad. At the end of the
+   file add these two lines and save:
+
+       KeepRes=1
+       Video Mode=1024
+
+   KeepRes=1        the game no longer changes your screen resolution
+   Video Mode=1024  the game runs at 1024x768
+                    (other values have not been tested)
+
+   Tip: make a copy of conquests.ini first, e.g. conquests.ini.bak.
+4. Start the game as usual from Steam or your shortcut.
+
+You do NOT need to change any compatibility or "high DPI" settings on
+Civ3Conquests.exe. Leave them at the defaults. If you changed them earlier,
+put them back to the defaults.
+
+You also do NOT need DirectDraw wrappers such as cnc-ddraw or dgVoodoo2.
+Civilization III does not use DirectDraw for its display, so they have no
+effect. If you installed one (a ddraw.dll in the Conquests folder), remove it.
+
+Settings (civ3win.ini)
+----------------------
+Open civ3win.ini with Notepad. Changes apply the next time the game starts.
+
+    Windowed=1     1 = run in a window, 0 = original full screen behaviour
+    Scale=2        size of each game pixel on screen: 1 to 8
+                   0 = choose the largest scale that fits your monitor
+    ClipCursor=0   1 = keep the mouse inside the game window
+                   0 = the mouse can leave the window (recommended)
+    Log=1          1 = write civ3win.log in the Conquests folder
+                   2 = also log mouse positions and window messages
+                   0 = no log
+    Trace=0        diagnostics for developers, leave at 0
+
+Using the game in a window
+--------------------------
+- Map scrolling with the mouse works by moving the pointer to the edge of the
+  window. The arrow keys also scroll.
+- The mouse pointer has the normal Windows size.
+- The window opens in the middle of the main monitor. After you move it,
+  it stays where you put it while the game runs. Moving it to a monitor with
+  a different Windows scaling keeps it pixel-exact.
+- The close button (and Alt+F4) asks "Quit Civilization III?" and ends the
+  game when you answer Yes. Anything not saved is lost.
+
+Uninstall
+---------
+Delete wsock32.dll (and civ3win.ini) from the Conquests folder.
+Optionally remove the two lines KeepRes=1 and Video Mode=1024 from
+conquests.ini. Without them the game goes back to full screen and changes
+the screen resolution as before.
+
+Known limitations
+-----------------
+- Not tested yet: in-game movies and multiplayer. All network calls are
+  passed on to Windows unchanged, so multiplayer should work.
+- A game update could reset conquests.ini.
+- Some antivirus programs distrust a DLL next to a game that has the name of a
+  Windows DLL. The source code is on GitHub; if your antivirus removes the
+  file, allow it or build it yourself.
+
+Not affiliated with Firaxis Games, 2K or Take-Two Interactive.
+Civilization is a trademark of Take-Two Interactive Software, Inc.
+MIT License.
